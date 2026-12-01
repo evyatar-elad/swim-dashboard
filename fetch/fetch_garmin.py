@@ -143,10 +143,13 @@ def main() -> None:
     payload["ai"] = ai_coach.run(payload, user, existing.get("ai"))
     write_schema(swims)
     changed = any(payload.get(k) != existing.get(k) for k in ("swims", "other", "ai"))
-    write_status("ok", f"{len(swims)} שחיות, {new_count} חדשות", len(swims), new_count, bool(payload["ai"]))
     if not changed:
         print("אין נתונים חדשים")
+        prev_ok = STATUS.exists() and json.loads(STATUS.read_text()).get("state") == "ok"
+        if not prev_ok:  # רק אם הייתה קודם שגיאה - כדי לא ליצור commit בכל בדיקה
+            write_status("ok", f"{len(swims)} שחיות, 0 חדשות", len(swims), 0, bool(payload["ai"]))
         return
+    write_status("ok", f"{len(swims)} שחיות, {new_count} חדשות", len(swims), new_count, bool(payload["ai"]))
     payload["generatedAt"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(encrypt_json(payload, password)))
