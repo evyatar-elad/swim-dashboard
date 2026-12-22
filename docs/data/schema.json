@@ -48,7 +48,7 @@
    "swimStroke": "str",
    "totalNumberOfStrokes": "int"
   },
-  "x9"
+  "x10"
  ],
  "summary": {
   "activeLengths": "int",
